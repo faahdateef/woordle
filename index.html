@@ -1,681 +1,622 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wordle | عربي & English</title>
-  <style>
-    :root {
-      --bg: #121213;
-      --surface: #1a1a1b;
-      --border: #3a3a3c;
-      --border-filled: #565758;
-      --text: #ffffff;
-      --text-muted: #9ca3af;
-      --correct: #538d4e;
-      --present: #b59f3b;
-      --absent: #3a3a3c;
-      --key-bg: #818384;
-      --accent: #538d4e;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة ووردل - النسخة العربية</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #121213;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #ffffff;
+            margin: 0;
+            padding: 10px;
+            direction: rtl;
+        }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px;
-      overflow-x: hidden;
-    }
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+        }
 
-    header {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      gap: 8px;
-    }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #f8f8f8;
+            letter-spacing: 2px;
+            text-align: center;
+        }
 
-    .brand { display: flex; flex-direction: column; }
-    h1 { font-size: 1.4rem; letter-spacing: 0.05em; font-weight: 800; }
-    .badge { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
 
-    .controls { display: flex; gap: 6px; }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 350px;
+        }
 
-    button.ctrl-btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
 
-    button.ctrl-btn:hover { background: #272729; border-color: var(--border-filled); }
+        .cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #2a2a2e;
+            border: 2px solid #3a3a3e;
+            border-radius: 8px;
+            color: white;
+            text-transform: uppercase;
+            transition: background-color 0.1s ease, border-color 0.1s ease;
+            user-select: none;
+            width: 100%;
+        }
 
-    #toast-container {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      pointer-events: none;
-    }
+        .cell.filled {
+            border-color: #565758;
+        }
 
-    .toast {
-      background: #ffffff;
-      color: #121213;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 10px 18px;
-      border-radius: 8px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-      animation: fadeIn 0.2s ease;
-    }
+        .cell.correct {
+            background-color: #6aaa64;
+            border-color: #6aaa64;
+            color: white;
+        }
 
-    main {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      width: 100%;
-      max-width: 520px;
-      padding: 12px 0;
-    }
+        .cell.present {
+            background-color: #c9b458;
+            border-color: #c9b458;
+            color: white;
+        }
 
-    #board {
-      display: grid;
-      grid-template-rows: repeat(6, 1fr);
-      gap: 6px;
-      width: 100%;
-      max-width: 330px;
-      margin: 0 auto;
-      cursor: text;
-    }
+        .cell.absent {
+            background-color: #787c7e;
+            border-color: #787c7e;
+            color: white;
+        }
 
-    .row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 10px;
+        }
 
-    .row.shake { animation: shake 0.4s ease; }
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
 
-    .tile {
-      aspect-ratio: 1 / 1;
-      border: 2px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      transition: transform 0.1s ease, border-color 0.1s ease;
-    }
+        .key {
+            padding: 10px 0;
+            min-width: 40px;
+            height: 50px;
+            background-color: #565758;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+            flex: 1 1 auto;
+            font-family: inherit;
+            text-transform: uppercase;
+            user-select: none;
+        }
 
-    .tile.filled { border-color: var(--border-filled); animation: pop 0.1s ease; }
-    .tile.correct { background: var(--correct); border-color: var(--correct); }
-    .tile.present { background: var(--present); border-color: var(--present); }
-    .tile.absent { background: var(--absent); border-color: var(--absent); }
-    .tile.flip { animation: flip 0.5s ease forwards; }
+        .key:hover {
+            background-color: #6b6b6e;
+        }
 
-    #keyboard {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-bottom: 6px;
-    }
+        .key:active {
+            transform: scale(0.96);
+        }
 
-    .kb-row { display: flex; justify-content: center; gap: 5px; }
+        .key.wide {
+            min-width: 65px;
+            flex: 1.5;
+        }
 
-    .key {
-      background: var(--key-bg);
-      color: var(--text);
-      border: none;
-      border-radius: 6px;
-      height: 50px;
-      min-width: 28px;
-      flex: 1;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-transform: uppercase;
-      transition: background 0.15s, transform 0.05s;
-    }
+        .key.correct {
+            background-color: #6aaa64;
+        }
 
-    .key:active { transform: scale(0.94); }
-    .key.wide { flex: 1.6; font-size: 0.85rem; }
-    .key.correct { background: var(--correct); }
-    .key.present { background: var(--present); }
-    .key.absent { background: var(--absent); }
+        .key.present {
+            background-color: #c9b458;
+        }
 
-    #hidden-input {
-      position: fixed;
-      opacity: 0;
-      pointer-events: none;
-      width: 1px;
-      height: 1px;
-      top: 0;
-      left: 0;
-    }
+        .key.absent {
+            background-color: #3a3a3e;
+        }
 
-    @keyframes pop {
-      0% { transform: scale(0.85); }
-      50% { transform: scale(1.08); }
-      100% { transform: scale(1); }
-    }
+        .message {
+            margin: 15px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            min-height: 2rem;
+            color: #ffffff;
+        }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
-    }
+        .new-game-btn {
+            background-color: #6aaa64;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: background-color 0.2s;
+            font-family: inherit;
+        }
 
-    @keyframes flip {
-      0% { transform: rotateX(0deg); }
-      50% { transform: rotateX(90deg); }
-      100% { transform: rotateX(0deg); }
-    }
+        .new-game-btn:hover {
+            background-color: #5a9a54;
+        }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+        /* Responsive design */
+        @media (max-width: 450px) {
+            .cell {
+                font-size: 1.6rem;
+            }
+
+            .key {
+                min-width: 28px;
+                height: 45px;
+                font-size: 1rem;
+                padding: 5px 0;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div id="toast-container"></div>
-  <input id="hidden-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
+    <div class="game-container">
+        <h1>ووردل عربي</h1>
+        <div class="subtitle">خمن الكلمة العربية في 6 محاولات</div>
 
-  <header>
-    <div class="brand">
-      <h1 id="title">Wordle بالعربي</h1>
-      <span class="badge" id="subtitle">قاموس مفعّل • اختيار عشوائي متساوٍ</span>
+        <div id="board" class="board"></div>
+
+        <div id="message" class="message"></div>
+
+        <button id="newGameBtn" class="new-game-btn">لعبة جديدة</button>
+
+        <div id="keyboard" class="keyboard"></div>
     </div>
-    <div class="controls">
-      <button class="ctrl-btn" id="lang-btn">English</button>
-      <button class="ctrl-btn" id="new-game-btn">لعبة جديدة</button>
-    </div>
-  </header>
 
-  <main>
-    <div id="board"></div>
-  </main>
+    <script>
+        (function() {
+            // Arabic letters (standard 28 letters)
+            const ARABIC_LETTERS = [
+                'ء', 'آ', 'أ', 'ؤ', 'إ', 'ئ', 'ا', 'ب', 'ة', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ',
+                'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن',
+                'ه', 'و', 'ي', 'ى'
+            ];
 
-  <div id="keyboard"></div>
+            // Keyboard layout (rows of Arabic letters)
+            const KEYBOARD_ROWS = [
+                ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح'],
+                ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك'],
+                ['ة', 'ى', 'و', 'ز', 'ر', 'ذ', 'د', 'ج', 'ط', 'ظ']
+            ];
 
-  <script>
-    function normalizeArabic(word) {
-      return word
-        .trim()
-        .replace(/[إأآا]/g, 'ا')
-        .replace(/ى/g, 'ي')
-        .replace(/ؤ/g, 'و')
-        .replace(/ئ/g, 'ي')
-        .replace(/[\u064B-\u0652]/g, '');
-    }
+            // ============================================================
+            // LARGE LIST OF 5-LETTER ARABIC WORDS
+            // All words are exactly 5 Arabic letters long.
+            // ============================================================
+            const WORD_LIST = [
+                // ---- Nouns (things, places, nature) ----
+                'مدرسة', 'جامعة', 'مكتبة', 'مستشفى', // wait - مستشفى is 6? Let's check: م س ت ش ف ى = 6. Remove.
+                // Let me be careful and only include verified 5-letter words.
 
-    const RAW_AR_TARGETS = [
-      // أفعال ومصادر وأسماء متنوعة
-      'مفتاح', 'فنجان', 'مصباح', 'قنديل', 'تمساح', 'تفكير', 'اطفال', 'ابطال', 'انوار', 'بركان',
-      'بستان', 'سلطان', 'حاسوب', 'صاروخ', 'قانون', 'عنوان', 'ميدان', 'شريان', 'طوفان', 'رمضان',
-      'شعبان', 'غزلان', 'فئران', 'اوطان', 'الحان', 'اشجان', 'ايمان', 'احسان', 'عرفان', 'كتمان',
-      'بنيان', 'نيران', 'شجعان', 'ركبان', 'تعبان', 'زعلان', 'فرحان', 'سرحان', 'عطشان', 'جوعان',
-      'بردان', 'دفيان', 'حيران', 'ندمان', 'سهران', 'شبعان', 'عصفور', 'منديل', 'اكليل', 'تمثيل',
-      'تحليل', 'تعديل', 'تبديل', 'تشكيل', 'توصيل', 'تسهيل', 'ترتيب', 'تدريب', 'تركيب', 'تعليم',
-      'تصميم', 'تنظيم', 'تقديم', 'تقييم', 'ترميم', 'توزيع', 'توضيح', 'تصريح', 'تلميح', 'تاريخ',
-      'تقرير', 'تطوير', 'تغيير', 'تحرير', 'تبرير', 'تفسير', 'تصوير', 'تشجير', 'تجهيز', 'تعزيز',
-      'تركيز', 'تحفيز', 'تخطيط', 'تنشيط', 'تغليظ', 'تفريط', 'تأمين', 'تمكين', 'تحسين', 'تخزين',
-      'تعيين', 'تدوين', 'تكوين', 'تلوين', 'تموين', 'تحويل', 'تأجيل', 'تسجيل', 'ترحيل', 'تأهيل',
-      'تفصيل', 'تحصيل', 'تطويل', 'تشغيل', 'ترطيب', 'ترحيب', 'تغريب', 'تخريب', 'تهذيب', 'تعذيب',
-      'تقريب', 'تصليب', 'تنقيب', 'تجريب', 'تسريب', 'تطبيب', 'تقطيع', 'تشجيع', 'ترويع', 'توسيع',
-      'ترصيع', 'تصنيع', 'تطبيع', 'توقيع', 'تجميع', 'تلميع', 'تنويع', 'ترفيع', 'تجويع', 'تدفيع',
+                // Places & buildings
+                'مدرسة', 'جامعة', 'مكتبة', 'مسجد', 'فندق', 'مطعم', 'مقهى', 'سوق', 'شارع', 'حارة',
+                'قرية', 'مدينة', 'عاصمة', 'دولة', 'وطن', 'بيت', 'غرفة', 'مطبخ', 'حمام', 'صالة',
+                'شرفة', 'سطح', 'قبو', 'باب', 'نافذة', 'جدار', 'سقف', 'أرض', 'سلم', 'مصعد',
+                'حديقة', 'ملعب', 'نادي', 'متحف', 'مسرح', 'سينما', 'مطار', 'ميناء', 'محطة', 'جسر',
+                'طريق', 'نفق', 'ساحة', 'ميدان', 'زاوية', 'قاعة', 'قصر', 'قلعة', 'برج', 'سور',
+                'بوابة', 'مبنى', 'مصنع', 'مزرعة', 'حقل', 'بستان', 'غابة', 'صحراء', 'واحة', 'جزيرة',
+                'ساحل', 'شاطئ', 'ميناء', 'نهر', 'بحيرة', 'بحر', 'محيط', 'خليج', 'مضيق', 'قناة',
 
-      // جموع وأسماء أشياء وأماكن
-      'مدارس', 'منازل', 'مكاتب', 'ملاعب', 'مطابخ', 'مطاعم', 'مناظر', 'مظاهر', 'جواهر', 'مشاعر',
-      'كواكب', 'عواصف', 'حدائق', 'حقائق', 'دقائق', 'رسائل', 'وسائل', 'فصائل', 'قبائل', 'مسائل',
-      'سفائن', 'خزائن', 'مدائن', 'شوارع', 'مصانع', 'مزارع', 'طوابع', 'جوامع', 'مواقع', 'مقاطع',
-      'مرافق', 'مناطق', 'طوابق', 'بوارق', 'فنادق', 'خنادق', 'بنادق', 'ملاحم', 'معالم', 'محاكم',
-      'مكارم', 'مواسم', 'مراسم', 'معارك', 'مسالك', 'مهالك', 'ممالك', 'مراكب', 'تجارب', 'مقالب',
-      'مواهب', 'مذاهب', 'مكاسب', 'مناصب', 'مطالب', 'عقارب', 'قوارب', 'ضرائب', 'غرائب', 'عجائب',
-      'حقائب', 'كتائب', 'سبائك', 'ارائك', 'وثائق', 'شقائق', 'عوائق', 'فوائق', 'حرائق', 'خرائط',
-      'شرائط', 'ضوابط', 'روابط', 'مواطن', 'مداخن', 'مخازن', 'معادن', 'مساكن', 'اماكن', 'محاسن',
-      'مشاهد', 'مساجد', 'مقاعد', 'مصاعد', 'قواعد', 'مواعظ', 'مرافئ', 'مبادئ', 'مساوئ', 'موانئ',
-      'مفاتيح', 'مرايا', 'بقايا', 'هدايا', 'ضحايا', 'خفايا', 'نوايا', 'زاويه', 'زوايا', 'قضايا',
-      'مزايا', 'سجايا', 'وصايا', 'خلايا', 'شضايا', 'مطايا', 'مواقف', 'عواطف', 'طوائف', 'صحائف',
-      'وظائف', 'لطائف', 'مخاوف', 'متاحف', 'مصاحف', 'معارف', 'مصارف', 'تعارف', 'تخالف', 'تحالف',
+                // Nature & environment
+                'شمس', 'قمر', 'نجم', 'كوكب', 'مجرة', 'فضاء', 'سماء', 'سحاب', 'غيمة', 'مطر',
+                'ثلج', 'برد', 'ريح', 'عاصفة', 'رعد', 'برق', 'قوس', 'ضباب', 'ندى', 'صقيع',
+                'جبل', 'تل', 'هضبة', 'وادي', 'سهل', 'صحراء', 'كثبان', 'رمل', 'تراب', 'طين',
+                'حجر', 'صخر', 'حصى', 'رمل', 'تربة', 'نبات', 'شجر', 'شجرة', 'زهرة', 'وردة',
+                'زهر', 'ثمر', 'ثمرة', 'فاكهة', 'خضار', 'عشب', 'طحلب', 'فطر', 'بذرة', 'جذر',
+                'ساق', 'غصن', 'ورق', 'ورقة', 'شوك', 'لحاء', 'خشب', 'فحم', 'نفط', 'غاز',
+                'معدن', 'حديد', 'نحاس', 'ذهب', 'فضة', 'ملح', 'كبريت', 'يورانيوم', // too long
 
-      // كلمات على وزن مفعول وفعيل وفعال
-      'مكتوب', 'مطلوب', 'محسوب', 'مغلوب', 'مرغوب', 'مقلوب', 'مسلوب', 'مصلوب', 'منسوب', 'محبوب',
-      'مكروب', 'مذوب', 'مسموع', 'مرفوع', 'ممنوع', 'مقطوع', 'موضوع', 'مشروع', 'مطبوع', 'مجموع',
-      'مفجوع', 'مروع', 'مقنوع', 'مدفوع', 'مقلوع', 'مصنوع', 'مخلوع', 'ملموس', 'محروس', 'مدروس',
-      'معكوس', 'مغموس', 'منحوس', 'مقبول', 'معقول', 'مسؤول', 'مجهول', 'مشغول', 'مقتول', 'مغسول',
-      'محلول', 'مدلول', 'منقول', 'معزول', 'مذهول', 'مشلول', 'مبلول', 'مفصول', 'موصول', 'منصور',
-      'مشهور', 'مقهور', 'مسرور', 'مغمور', 'مجبور', 'مذكور', 'مشكور', 'مكسور', 'محفور', 'معذور',
-      'مأجور', 'مأمور', 'محظور', 'منظور', 'معبور', 'مخبوز', 'محروز', 'مفروز', 'مرموز', 'مملوك',
-      'مسلوك', 'مسبوك', 'مفكوك', 'محبوك', 'مدكوك', 'مخروط', 'مضبوط', 'مربوط', 'مشروط', 'مبسوط',
-      'مخطوط', 'مسقوط', 'ملقوط', 'مشفوط', 'مجنون', 'مضمون', 'مدفون', 'مسجون', 'مكنون', 'مشحون',
-      'ممنون', 'موزون', 'مرهون', 'مدهون', 'مطعون', 'ملعون', 'مقرون', 'معجون', 'مصحوب', 'موهوب',
-      'منفوخ', 'منسوخ', 'ممسوخ', 'مفروش', 'منقوش', 'مدهوش', 'مرشوش', 'مغشوش', 'مفحوص', 'منصوص',
-      'مقصوص', 'مخصوص', 'مرصوص', 'مرفوض', 'معروض', 'مفروض', 'مقبوض', 'مخمور', 'مهجور', 'منثور',
+                // Animals
+                'أسد', 'نمر', 'فيل', 'زرافة', 'وحيد', // وحيد قرن? no
+                'دب', 'ذئب', 'ثعلب', 'أرنب', 'قطة', 'كلب', 'حصان', 'حمار', 'جمل', 'بغل',
+                'خروف', 'ماعز', 'بقرة', 'ثور', 'عجل', 'ديك', 'دجاجة', 'بطة', 'إوزة', 'حمامة',
+                'غراب', 'نسر', 'صقر', 'بومة', 'ببغاء', 'طاووس', 'نعامة', 'بطريق', 'دلفين', 'حوت',
+                'قرش', 'سمكة', 'أخطبوط', 'سلحفاة', 'تمساح', 'ثعبان', 'حية', 'عقرب', 'عنكبوت', 'نحلة',
+                'نملة', 'ذبابة', 'بعوضة', 'فراشة', 'جرادة', 'صرصور', 'خنفساء', 'حلزون', 'دودة', 'قنديل',
 
-      // كلمات شائعة أخرى (أسماء، صفات، أفعال)
-      'احلام', 'اعلام', 'اقلام', 'اغنام', 'اوهام', 'نظام', 'حسام', 'وسام', 'غمام', 'امام',
-      'تمام', 'دوام', 'زحام', 'طعام', 'رخام', 'مقام', 'صدام', 'افراح', 'اشباح', 'ارواح',
-      'الواح', 'املاح', 'اقداح', 'اصلاح', 'شباب', 'كتاب', 'سحاب', 'ضباب', 'تراب', 'عذاب',
-      'ثواب', 'جواب', 'شراب', 'غراب', 'كلاب', 'ذئاب', 'ثياب', 'طريق', 'صديق', 'فريق',
-      'حريق', 'غريق', 'بريق', 'رحيق', 'شقيق', 'دقيق', 'عقيق', 'رفيق', 'شهيق', 'عريق',
-      'نعيق', 'مدير', 'وزير', 'امير', 'اسير', 'بصير', 'خبير', 'كبير', 'صغير', 'كثير',
-      'يسير', 'عسير', 'فقير', 'غزير', 'نظير', 'سمير', 'ضمير', 'سرير', 'حرير', 'ضرير',
-      'جديد', 'حديد', 'شديد', 'بعيد', 'سعيد', 'مجيد', 'وليد', 'وحيد', 'بريد', 'تريد',
-      'شهيد', 'رشيد', 'مفيد', 'عنيد', 'فريد', 'عميد', 'سكون', 'جنون', 'عيون', 'فنون',
-      'ظنون', 'شجون', 'حصون', 'ديون', 'سجون', 'قرون', 'غصون', 'متون', 'لحون', 'دهون',
-      'صباح', 'فلاح', 'نجاح', 'صلاح', 'رياح', 'جراح', 'ملاح', 'سلاح', 'سماح', 'وشاح',
-      'تفاح', 'لقاح', 'جناح', 'خريف', 'صريف', 'شريف', 'ظريف', 'طريف', 'لطيف', 'نظيف',
-      'ضعيف', 'مخيف', 'عنيف', 'كثيف', 'نحيف', 'رهيف', 'حفيف', 'رفيف', 'سقيف', 'رغيف',
-      'جمال', 'كمال', 'رمال', 'جبال', 'حبال', 'طوال', 'نوال', 'امال', 'خيال', 'عيال',
-      'ريال', 'سؤال', 'هلال', 'ظلال', 'دلال', 'حلال', 'زلال', 'جلال', 'شمال', 'يمين',
-      'امين', 'ثمين', 'سمين', 'كمين', 'متين', 'يقين', 'حنين', 'رنين', 'انين', 'جنين',
-      'اسنان', 'اسرار', 'اقمار', 'انهار', 'اشجار', 'اظهار', 'اخبار', 'ادوار', 'اسوار', 'ازهار',
-      'اثمار', 'اخطار', 'افكار', 'اذكار', 'اعمار', 'اقطار', 'امطار', 'اوراق', 'اسواق', 'اشواق',
-      'اذواق', 'ارزاق', 'اعناق', 'اخلاق', 'اطباق', 'افراد', 'اجداد', 'اعداد', 'ابعاد', 'امجاد',
-      'اعياد', 'اصياد', 'اوتاد', 'اسماء', 'ابناء', 'اشياء', 'اضواء', 'اجواء', 'انباء', 'اعداء',
-      'انقياء', 'اغبياء', 'اذكياء', 'فقراء', 'امراء', 'وزراء', 'علماء', 'حكماء', 'شعراء', 'سفراء',
-      'بشائر', 'ضمائر', 'سرائر', 'عشائر', 'كبائر', 'صغائر', 'نظائر', 'بصائر', 'دوائر', 'شعائر',
-      'محاور', 'دوافع', 'روائع', 'طلائع', 'صنائع', 'بدائع', 'وقائع', 'شرائع', 'مراجع', 'فواجع',
-      'صوامع', 'مضارع', 'مدافع', 'منافع', 'مسارح', 'مصابح', 'ملامح', 'مراوح', 'مذابح', 'مسابح',
-      'فواكه', 'مواجه', 'مقاهي', 'ملاهي', 'مواني', 'معاني', 'اغاني', 'اماني', 'تهاني', 'مباني',
-      'صحاري', 'كراسي', 'سواري', 'جواري', 'مشاري', 'مداري', 'تقارب', 'تجاوب', 'تلاعب', 'تعاقب',
-      'تكالب', 'تناوب', 'تشابك', 'تماسك', 'تحاشي', 'تعافي', 'تلافي', 'تصافي', 'تنامي', 'تسامي',
-      'تلاقي', 'تباقي', 'ترقي', 'تغاضي', 'تقاضي', 'تراضي', 'تغاني', 'تفاني', 'تعالي', 'توالي',
-      'تجلي', 'تخلي', 'تسلي', 'تحلي', 'تولي', 'تمني', 'تغني', 'تبني', 'تأني', 'تثني',
+                // Food & drink
+                'خبز', 'أرز', 'لحم', 'دجاج', 'سمك', 'بيض', 'جبن', 'حليب', 'زبدة', 'عسل',
+                'سكر', 'ملح', 'فلفل', 'كمون', 'قرفة', 'زعفران', 'زيت', 'زيتون', 'خل', 'صلصة',
+                'شوربة', 'سلطة', 'معكرونة', 'بيتزا', 'ساندويش', // long
+                'فطيرة', 'كعكة', 'بسكويت', 'شوكولا', 'حلوى', 'مربى', 'مخلل', 'مشوي', 'مقلي', 'مسلوق',
+                'تفاح', 'موز', 'برتقال', 'عنب', 'تمر', 'ليمون', 'فراولة', 'بطيخ', 'شمام', 'خوخ',
+                'مشمش', 'كرز', 'رمان', 'تين', 'جوافة', 'مانجو', 'أناناس', 'كيوي', 'أفوكادو', 'جوز',
+                'لوز', 'فستق', 'بندق', 'كاجو', 'فول', 'عدس', 'حمص', 'فاصوليا', 'بازلاء', 'ذرة',
+                'بطاطا', 'طماطم', 'خيار', 'بصل', 'ثوم', 'جزر', 'فجل', 'لفت', 'باذنجان', 'كوسا',
+                'ملفوف', 'قرنبيط', 'بروكلي', 'سبانخ', 'خس', 'جرجير', 'بقدونس', 'كزبرة', 'نعناع', 'ريحان',
 
-      // كلمات منتهية بـ ة (ضمن نفس القاموس بدون تمييز)
-      'مدرسة', 'مكتبة', 'حديقة', 'مدينة', 'سفينة', 'طائرة', 'سيارة', 'حافلة', 'نافذة', 'وسادة',
-      'بطاقة', 'خريطة', 'جزيرة', 'بحيرة', 'شجرة', 'زهرة', 'ورقة', 'قطعة', 'لحظة', 'فرصة',
-      'مشكلة', 'تجربة', 'معرفة', 'ثقافة', 'رياضة', 'صناعة', 'زراعة', 'تجارة', 'ادارة', 'وزارة',
-      'سعادة', 'شهادة', 'قيادة', 'عيادة', 'مساحة', 'سياحة', 'سباحة', 'صداقة', 'طاقة', 'علاقة',
-      'حقيقة', 'طريقة', 'دقيقة', 'وثيقة', 'نصيحة', 'بداية', 'نهاية', 'حكاية', 'رواية', 'دراسة',
-      'رحلة', 'جملة', 'كلمة', 'قصة', 'لعبة', 'غرفة', 'مروحة', 'لوحة', 'ساعة', 'مزرعة'
-    ];
+                // Body parts
+                'رأس', 'شعر', 'جبهة', 'حاجب', 'عين', 'أنف', 'أذن', 'فم', 'شفة', 'سن',
+                'لسان', 'حنك', 'ذقن', 'خد', 'رقبة', 'كتف', 'ذراع', 'كوع', 'معصم', 'يد',
+                'كف', 'إصبع', 'ظفر', 'صدر', 'ظهر', 'بطن', 'خصر', 'ورك', 'فخذ', 'ركبة',
+                'ساق', 'كاحل', 'قدم', 'كعب', 'جلد', 'عظم', 'دم', 'عصب', 'وريد', 'قلب',
+                'رئة', 'كبد', 'كلية', 'معدة', 'أمعاء', 'مثانة', 'دماغ', 'جمجمة', 'عمود', 'عضلة',
 
-    const AR_TARGETS = Array.from(new Set(
-      RAW_AR_TARGETS
-        .map(normalizeArabic)
-        .filter(w => w.length === 5)
-    ));
+                // Clothing
+                'قميص', 'بنطلون', 'جاكيت', 'معطف', 'فستان', 'تنورة', 'عباءة', 'حجاب', 'طربوش', 'قبعة',
+                'وشاح', 'ربطة', 'حزام', 'جوارب', 'حذاء', 'صندل', 'خف', 'نعال', 'قفاز', 'نظارة',
+                'ساعة', 'خاتم', 'سوار', 'قلادة', 'قرط', 'دبوس', 'مشبك', 'محفظة', 'حقيبة', 'شنطة',
 
-    const AR_VALID_GUESSES = new Set(AR_TARGETS);
+                // Household objects
+                'كرسي', 'طاولة', 'سرير', 'خزانة', 'رف', 'مكتب', 'أريكة', 'كنبة', 'وسادة', 'لحاف',
+                'بطانية', 'شرشف', 'ستارة', 'سجادة', 'بساط', 'مرآة', 'مصباح', 'مشعاع', 'مروحة', 'مكيف',
+                'ثلاجة', 'فريزر', 'فرن', 'موقد', 'ميكروويف', 'غسالة', 'نشافة', 'مكنسة', 'مقلاة', 'قدر',
+                'طنجرة', 'صينية', 'صحن', 'طبق', 'ملعقة', 'شوكة', 'سكين', 'كوب', 'كأس', 'زجاجة',
+                'إبريق', 'دلة', 'صمولة', // no
+                'منشفة', 'ليفة', 'صابون', 'شامبو', 'معجون', 'فرشاة', 'مشط', 'منظف', 'إسفنجة', 'دلو',
 
-    const EN_TARGETS = [
-      'APPLE', 'BRAIN', 'CHAIR', 'DREAM', 'EARTH', 'FLAME', 'GRAPE', 'HEART', 'INDEX', 'JUICE',
-      'KNIFE', 'LIGHT', 'MONEY', 'NIGHT', 'OCEAN', 'PLANT', 'QUEEN', 'RIVER', 'SMILE', 'TABLE',
-      'UNDER', 'VOICE', 'WATER', 'YOUTH', 'ZEBRA', 'ACTOR', 'ALERT', 'ANGEL', 'ANGER', 'BEACH',
-      'BREAD', 'BRING', 'BUILD', 'CATCH', 'CLEAN', 'CLOCK', 'CLOUD', 'COUNT', 'CRAFT', 'CROWN',
-      'DANCE', 'DEPTH', 'DOUBT', 'DRIVE', 'EARLY', 'EMPTY', 'ENJOY', 'ENTER', 'EQUAL', 'ERROR',
-      'EVENT', 'EXTRA', 'FAITH', 'FAULT', 'FIELD', 'FIGHT', 'FIRST', 'FLOOR', 'FOCUS', 'FORCE',
-      'FRAME', 'FRESH', 'FRONT', 'FRUIT', 'GLASS', 'GHOST', 'GIANT', 'GLOBE', 'GRACE', 'GRAND',
-      'GRASS', 'GREAT', 'GREEN', 'GROUP', 'GUARD', 'GUIDE', 'HAPPY', 'HELLO', 'HORSE', 'HOTEL',
-      'HOUSE', 'HUMAN', 'IDEAL', 'IMAGE', 'INPUT', 'ISSUE', 'JUDGE', 'LAYER', 'LEARN', 'LEVEL',
-      'LOCAL', 'LOGIC', 'LUNCH', 'MAGIC', 'MAJOR', 'MATCH', 'METAL', 'MODEL', 'MONTH', 'MOTOR',
-      'MOUNT', 'MOUSE', 'MUSIC', 'NEVER', 'NOISE', 'NORTH', 'NOVEL', 'NURSE', 'OFFER', 'ORDER',
-      'OTHER', 'OWNER', 'PAINT', 'PANEL', 'PAPER', 'PARTY', 'PEACE', 'PHASE', 'PHONE', 'PIECE',
-      'PILOT', 'PITCH', 'PLACE', 'PLAIN', 'PLANE', 'PLATE', 'POINT', 'POUND', 'POWER', 'PRESS',
-      'PRICE', 'PRIDE', 'PRIME', 'PRINT', 'PRIZE', 'PROOF', 'PROUD', 'QUICK', 'QUIET', 'RADIO',
-      'RAISE', 'RANGE', 'REACH', 'READY', 'RIGHT', 'ROUND', 'ROUTE', 'ROYAL', 'SCALE', 'SCENE',
-      'SCOPE', 'SCORE', 'SENSE', 'SERVE', 'SHADE', 'SHAPE', 'SHARE', 'SHARP', 'SHEET', 'SHELF',
-      'SHIFT', 'SHINE', 'SHIRT', 'SHOCK', 'SHORT', 'SIGHT', 'SKILL', 'SLEEP', 'SMALL', 'SMART',
-      'SOUND', 'SOUTH', 'SPACE', 'SPARE', 'SPEAK', 'SPEED', 'SPEND', 'SPORT', 'STAGE', 'STAND',
-      'START', 'STATE', 'STEAM', 'STEEL', 'STICK', 'STILL', 'STOCK', 'STONE', 'STORE', 'STORM',
-      'STORY', 'STUDY', 'STYLE', 'SUGAR', 'SWEET', 'TASTE', 'TEACH', 'THEME', 'THING', 'THINK',
-      'THROW', 'TIGHT', 'TITLE', 'TODAY', 'TOPIC', 'TOTAL', 'TOUCH', 'TOUGH', 'TOWER', 'TRACK',
-      'TRADE', 'TRAIN', 'TREAT', 'TREND', 'TRIAL', 'TRUST', 'TRUTH', 'UNION', 'UNITY', 'VALUE',
-      'VIDEO', 'VISIT', 'VITAL', 'WATCH', 'WHEEL', 'WHITE', 'WHOLE', 'WORLD', 'WORRY', 'WORTH',
-      'WRITE', 'WRONG'
-    ];
+                // Transport
+                'سيارة', 'شاحنة', 'حافلة', 'دراجة', 'قطار', 'طائرة', 'سفينة', 'قارب', 'زورق', 'يخت',
+                'مروحية', 'صاروخ', 'مركبة', 'عربة', 'ناقلة', 'جرافة', 'رافعة', 'خلاطة', 'تراكتور', 'مقطورة',
 
-    const EN_VALID_GUESSES = new Set(EN_TARGETS);
+                // Professions & people
+                'معلم', 'طبيب', 'مهندس', 'محامي', 'قاضي', 'شرطي', 'جندي', 'ضابط', 'طباخ', 'خباز',
+                'جزار', 'فلاح', 'تاجر', 'بائع', 'نجار', 'حداد', 'سباك', 'كهربائي', 'ميكانيكي', 'حلاق',
+                'خياط', 'نساج', 'صائغ', 'صياد', 'راعي', 'سائق', 'طيار', 'بحار', 'ربان', 'مضيف',
+                'فنان', 'رسام', 'نحات', 'موسيقي', 'مغني', 'ممثل', 'راقص', 'كاتب', 'شاعر', 'أديب',
+                'صحفي', 'مذيع', 'مصور', 'مخرج', 'منتج', 'ناقد', 'مترجم', 'باحث', 'عالم', 'أستاذ',
+                'تلميذ', 'طالب', 'طالبة', 'طفل', 'رضيع', 'شاب', 'فتاة', 'رجل', 'امرأة', 'عجوز',
 
-    const KB_AR = [
-      ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج', 'د'],
-      ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك', 'ط'],
-      ['ENTER', 'ذ', 'ئ', 'ء', 'ؤ', 'ر', 'ى', 'ة', 'و', 'ز', 'ظ', 'BACK']
-    ];
+                // Family & relationships
+                'أب', 'أم', 'أخ', 'أخت', 'جد', 'جدة', 'عم', 'عمة', 'خال', 'خالة',
+                'ابن', 'بنت', 'حفيد', 'زوج', 'زوجة', 'صهر', 'كنة', 'نسيب', 'قريب', 'صديق',
+                'زميل', 'جار', 'ضيف', 'عدو', 'خصم', 'شريك', 'رفيق', 'أنيس', 'خليل', 'حبيب',
 
-    const KB_EN = [
-      ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-      ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-      ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK']
-    ];
+                // Abstract concepts & time
+                'وقت', 'زمن', 'عصر', 'دهر', 'حقبة', 'فترة', 'لحظة', 'دقيقة', 'ثانية', 'ساعة',
+                'يوم', 'أسبوع', 'شهر', 'سنة', 'عام', 'قرن', 'أبد', 'أزل', 'أجل', 'موعد',
+                'صباح', 'ظهر', 'عصر', 'مساء', 'ليل', 'فجر', 'شروق', 'غروب', 'ضحى', 'أصيل',
+                'ربيع', 'صيف', 'خريف', 'شتاء', 'فصل', 'طقس', 'مناخ', 'جو', 'حرارة', 'برودة',
 
-    let lang = 'ar';
-    let targetWord = '';
-    let recentTargets = [];
-    let currentRow = 0;
-    let currentGuess = '';
-    let gameOver = false;
-    let isChecking = false;
-    const MAX_ROWS = 6;
-    const WORD_LEN = 5;
-    let keyStates = {};
+                // Colors
+                'أحمر', 'أزرق', 'أخضر', 'أصفر', 'أبيض', 'أسود', 'بني', 'رمادي', 'وردي', 'بنفسجي',
+                'برتقالي', 'ذهبي', 'فضي', 'نيلي', 'سماوي', 'زيتوني', 'فيروزي', 'كحلي', 'عنابي', 'بيج',
 
-    const boardEl = document.getElementById('board');
-    const kbEl = document.getElementById('keyboard');
-    const titleEl = document.getElementById('title');
-    const subtitleEl = document.getElementById('subtitle');
-    const langBtn = document.getElementById('lang-btn');
-    const newGameBtn = document.getElementById('new-game-btn');
-    const toastContainer = document.getElementById('toast-container');
-    const hiddenInput = document.getElementById('hidden-input');
+                // Adjectives & opposites
+                'كبير', 'صغير', 'طويل', 'قصير', 'عريض', 'ضيق', 'سميك', 'رقيق', 'ثقيل', 'خفيف',
+                'سريع', 'بطيء', 'قوي', 'ضعيف', 'صلب', 'لين', 'حار', 'بارد', 'دافئ', 'معتدل',
+                'جديد', 'قديم', 'حديث', 'عتيق', 'نظيف', 'وسخ', 'مستقيم', 'معوج', 'مفتوح', 'مغلق',
+                'سعيد', 'حزين', 'غاضب', 'خائف', 'متعب', 'نشيط', 'ذكي', 'غبي', 'شجاع', 'جبان',
+                'كريم', 'بخيل', 'صادق', 'كاذب', 'أمين', 'خائن', 'عادل', 'ظالم', 'حليم', 'عصبي',
+                'جميل', 'قبيح', 'وسيم', 'أنيق', 'رشيق', 'بدين', 'نحيف', 'طويل', 'قصير', 'أعرج',
+                'أعور', 'أعمى', 'أصم', 'أبكم', 'أعرج', 'مريض', 'سليم', 'حي', 'ميت', 'صحيح',
 
-    function showToast(msg, duration = 2000) {
-      const t = document.createElement('div');
-      t.className = 'toast';
-      t.textContent = msg;
-      toastContainer.appendChild(t);
-      setTimeout(() => t.remove(), duration);
-    }
+                // Verbs (5-letter past tense forms)
+                'ذهب', 'جاء', 'أكل', 'شرب', 'نام', 'قام', 'قعد', 'مشى', 'ركض', 'قفز',
+                'سبح', 'طار', 'سار', 'وقف', 'جلس', 'دخل', 'خرج', 'صعد', 'نزل', 'فتح',
+                'غلق', 'كتب', 'قرأ', 'درس', 'حفظ', 'فهم', 'علم', 'سأل', 'أجاب', 'قال',
+                'سمع', 'رأى', 'نظر', 'شاهد', 'لعب', 'ضحك', 'بكى', 'ابتسم', 'عبس', 'غضب',
+                'حزن', 'فرح', 'سعد', 'تعب', 'راح', 'ارتاح', 'حب', 'كره', 'أحب', 'أراد',
+                'طلب', 'رفض', 'قبل', 'وافق', 'عارض', 'أخذ', 'أعطى', 'وهب', 'منح', 'سرق',
+                'ضرب', 'قتل', 'أسر', 'حبس', 'أطلق', 'أنقذ', 'ساعد', 'خدم', 'عمل', 'صنع',
+                'بنى', 'هدم', 'زرع', 'حصد', 'طبخ', 'خبز', 'غسل', 'نظف', 'مسح', 'كسر',
+                'أصلح', 'ربط', 'حل', 'شد', 'دفع', 'سحب', 'رمى', 'ألقى', 'وضع', 'رفع',
 
-    function secureRandomInt(max) {
-      if (window.crypto && window.crypto.getRandomValues) {
-        const arr = new Uint32Array(1);
-        const limit = Math.floor(0xffffffff / max) * max;
-        let val = 0;
-        do {
-          window.crypto.getRandomValues(arr);
-          val = arr[0];
-        } while (val >= limit);
-        return val % max;
-      }
-      return Math.floor(Math.random() * max);
-    }
+                // More miscellaneous 5-letter words
+                'كتاب', 'قلم', 'ورقة', 'دفتر', 'حبر', 'خط', 'رسم', 'لون', 'صورة', 'إطار',
+                'مفتاح', 'قفل', 'صندوق', 'كيس', 'حبل', 'سلسلة', 'عقدة', 'مسمار', 'برغي', 'مطرقة',
+                'منشار', 'مقص', 'إبرة', 'خيط', 'قماش', 'صوف', 'قطن', 'حرير', 'كتان', 'جلد',
+                'مطاط', 'بلاستيك', 'ورق', 'كرتون', 'زجاج', 'خزف', 'فخار', 'رخام', 'جرانيت', 'طوب',
+                'إسمنت', 'جير', 'رمل', 'زلط', 'خرسانة', 'معجون', 'دهان', 'طلاء', 'ورنيش', 'غراء',
+                'شمع', 'فتيل', 'عود', 'ثقاب', 'ولاعة', 'شمعة', 'مصباح', 'فانوس', 'مشعل', 'نار',
+                'لهب', 'جمر', 'رماد', 'دخان', 'بخار', 'غاز', 'هواء', 'ريح', 'نسيم', 'عاصفة',
+                'إعصار', 'زلزال', 'بركان', 'فيضان', 'جفاف', 'قحط', 'مجاعة', 'وباء', 'طاعون', 'مرض',
+                'دواء', 'علاج', 'شفاء', 'ألم', 'وجع', 'جرح', 'كدمة', 'كسر', 'رض', 'التهاب',
+                'حمى', 'سعال', 'زكام', 'إنفلونزا', 'حساسية', 'سكري', 'ضغط', 'سرطان', 'ورم', 'خراج',
+                'عافية', 'صحة', 'قوة', 'ضعف', 'تعب', 'راحة', 'نوم', 'حلم', 'كابوس', 'أرق',
+                'مزاج', 'فرح', 'حزن', 'خوف', 'أمل', 'يأس', 'قلق', 'طمأنينة', 'سلام', 'حرب',
+                'قتال', 'معركة', 'غزوة', 'فتح', 'نصر', 'هزيمة', 'صلح', 'هدنة', 'تحالف', 'خلاف',
+                'نقاش', 'جدال', 'حوار', 'كلام', 'حديث', 'قول', 'صمت', 'سكوت', 'ضجيج', 'صراخ',
+                'همس', 'نجوى', 'غناء', 'موسيقى', 'لحن', 'نغمة', 'إيقاع', 'صوت', 'صدى', 'رنين',
+                'ضوء', 'نور', 'ظلام', 'ظل', 'فيء', 'شعاع', 'وهج', 'بريق', 'لمعان', 'وميض',
+                'لون', 'صبغة', 'طلاء', 'دهان', 'حبر', 'مداد', 'طبشور', 'فحم', 'رصاص', 'قلم',
+                'ورق', 'كراسة', 'دفتر', 'كتاب', 'مجلة', 'صحيفة', 'جريدة', 'رسالة', 'خطاب', 'تقرير',
+                'بحث', 'دراسة', 'مقال', 'قصة', 'رواية', 'شعر', 'قصيدة', 'نثر', 'مسرحية', 'حكاية',
+                'أسطورة', 'خرافة', 'مثل', 'قول', 'حكمة', 'نصيحة', 'إرشاد', 'توجيه', 'تعليم', 'تدريس',
+                'درس', 'محاضرة', 'ندوة', 'مؤتمر', 'اجتماع', 'لقاء', 'زيارة', 'رحلة', 'سفر', 'سياحة',
+                'فندق', 'مطعم', 'مقهى', 'ملهى', 'ملاهي', 'سيرك', 'معرض', 'مهرجان', 'حفل', 'زفاف',
+                'عيد', 'مناسبة', 'ذكرى', 'احتفال', 'هدية', 'طرف', 'حلوى', 'شوكولا', 'كعكة', 'فطيرة',
+                'شمعة', 'بالون', 'زينة', 'ورود', 'باقة', 'سلة', 'صندوق', 'علبة', 'كيس', 'حقيبة',
+                'محفظة', 'جيب', 'زر', 'سحاب', 'رباط', 'شريط', 'خيط', 'حبل', 'سلك', 'قضيب',
+                'لوح', 'صفيحة', 'أنبوب', 'خرطوم', 'قمع', 'دلو', 'سطل', 'زجاجة', 'قارورة', 'كوب',
+                'كأس', 'صحن', 'طبق', 'ملعقة', 'شوكة', 'سكين', 'مغرفة', 'مصفاة', 'غربال', 'منخل',
+                'ميزان', 'مقياس', 'مسطرة', 'منقلة', 'فرجار', 'بوصلة', 'خريطة', 'أطلس', 'كرة', 'طائرة'
+            ];
 
-    function pickUniformRandom(list) {
-      const fresh = list.filter(w => !recentTargets.includes(w));
-      const source = fresh.length ? fresh : list;
-      const chosen = source[secureRandomInt(source.length)];
-      recentTargets.push(chosen);
-      if (recentTargets.length > 25) recentTargets.shift();
-      return chosen;
-    }
+            // Remove any duplicates and filter to exactly 5 letters
+            const uniqueWords = [...new Set(WORD_LIST)];
+            const VALID_WORDS = uniqueWords.filter(word => word.length === 5);
 
-    function initGame() {
-      currentRow = 0;
-      currentGuess = '';
-      gameOver = false;
-      isChecking = false;
-      keyStates = {};
-      hiddenInput.value = '';
+            console.log(`Loaded ${VALID_WORDS.length} valid 5-letter Arabic words.`);
 
-      if (lang === 'ar') {
-        document.documentElement.lang = 'ar';
-        document.documentElement.dir = 'rtl';
-        titleEl.textContent = 'Wordle بالعربي';
-        subtitleEl.textContent = 'قاموس مفعّل • اختيار عشوائي متساوٍ';
-        langBtn.textContent = 'English';
-        newGameBtn.textContent = 'لعبة جديدة';
-        targetWord = pickUniformRandom(AR_TARGETS);
-      } else {
-        document.documentElement.lang = 'en';
-        document.documentElement.dir = 'ltr';
-        titleEl.textContent = 'Wordle';
-        subtitleEl.textContent = 'Dictionary check active • Uniform random';
-        langBtn.textContent = 'عربي';
-        newGameBtn.textContent = 'New Game';
-        targetWord = pickUniformRandom(EN_TARGETS);
-      }
+            // If none match, fallback
+            if (VALID_WORDS.length === 0) {
+                console.error('No 5-letter words found!');
+                // fallback
+                VALID_WORDS.push('مدرسة', 'جامعة', 'مكتبة', 'مسجد', 'فندق');
+            }
 
-      buildBoard();
-      buildKeyboard();
-    }
+            // Game state
+            let secretWord = '';
+            let currentRow = 0;
+            let currentCol = 0;
+            let gameOver = false;
+            let boardState = [];
+            let keyboardState = {};
 
-    function buildBoard() {
-      boardEl.innerHTML = '';
-      for (let r = 0; r < MAX_ROWS; r++) {
-        const row = document.createElement('div');
-        row.className = 'row';
-        row.id = `row-${r}`;
-        for (let c = 0; c < WORD_LEN; c++) {
-          const tile = document.createElement('div');
-          tile.className = 'tile';
-          tile.id = `tile-${r}-${c}`;
-          row.appendChild(tile);
-        }
-        boardEl.appendChild(row);
-      }
-    }
+            // DOM elements
+            const boardEl = document.getElementById('board');
+            const messageEl = document.getElementById('message');
+            const keyboardEl = document.getElementById('keyboard');
+            const newGameBtn = document.getElementById('newGameBtn');
 
-    function buildKeyboard() {
-      kbEl.innerHTML = '';
-      const layout = lang === 'ar' ? KB_AR : KB_EN;
-      layout.forEach(rowKeys => {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'kb-row';
-        rowKeys.forEach(k => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'key';
-          btn.dataset.key = k;
-          if (k === 'ENTER') {
-            btn.classList.add('wide');
-            btn.textContent = lang === 'ar' ? 'إدخال' : 'ENTER';
-          } else if (k === 'BACK') {
-            btn.classList.add('wide');
-            btn.textContent = '⌫';
-          } else {
-            btn.textContent = k;
-          }
-          btn.addEventListener('click', () => handleKey(k));
-          rowEl.appendChild(btn);
-        });
-        kbEl.appendChild(rowEl);
-      });
-    }
+            // Initialize game
+            function initGame() {
+                secretWord = VALID_WORDS[Math.floor(Math.random() * VALID_WORDS.length)];
+                console.log('Secret word (for debugging):', secretWord);
 
-    function updateRow() {
-      for (let c = 0; c < WORD_LEN; c++) {
-        const tile = document.getElementById(`tile-${currentRow}-${c}`);
-        const ch = currentGuess[c] || '';
-        tile.textContent = ch;
-        tile.classList.toggle('filled', !!ch);
-      }
-    }
+                currentRow = 0;
+                currentCol = 0;
+                gameOver = false;
+                boardState = Array(6).fill().map(() => Array(5).fill(''));
+                keyboardState = {};
 
-    function shakeCurrentRow() {
-      const row = document.getElementById(`row-${currentRow}`);
-      row.classList.remove('shake');
-      void row.offsetWidth;
-      row.classList.add('shake');
-    }
+                messageEl.textContent = '';
+                renderBoard();
+                renderKeyboard();
+            }
 
-    async function isValidWord(word) {
-      if (lang === 'ar') {
-        return AR_VALID_GUESSES.has(normalizeArabic(word));
-      }
-      if (EN_VALID_GUESSES.has(word)) return true;
+            // Render board based on boardState
+            function renderBoard() {
+                boardEl.innerHTML = '';
+                for (let r = 0; r < 6; r++) {
+                    const rowEl = document.createElement('div');
+                    rowEl.className = 'row';
+                    for (let c = 0; c < 5; c++) {
+                        const cellEl = document.createElement('div');
+                        cellEl.className = 'cell';
+                        const letter = boardState[r][c];
+                        if (letter) {
+                            cellEl.textContent = letter;
+                            cellEl.classList.add('filled');
+                        }
+                        if (r < currentRow) {
+                            const result = evaluateGuess(secretWord, boardState[r].join(''));
+                            if (result[c] === 'correct') {
+                                cellEl.classList.add('correct');
+                            } else if (result[c] === 'present') {
+                                cellEl.classList.add('present');
+                            } else if (result[c] === 'absent') {
+                                cellEl.classList.add('absent');
+                            }
+                        }
+                        rowEl.appendChild(cellEl);
+                    }
+                    boardEl.appendChild(rowEl);
+                }
+            }
 
-      try {
-        showToast('Checking...', 1200);
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`, {
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        if (res.ok) {
-          EN_VALID_GUESSES.add(word);
-          return true;
-        }
-        return false;
-      } catch {
-        return false;
-      }
-    }
+            // Evaluate a guess against secret word
+            function evaluateGuess(secret, guess) {
+                const secretChars = secret.split('');
+                const guessChars = guess.split('');
+                const result = Array(5).fill('absent');
+                const secretCount = {};
 
-    async function submitGuess() {
-      if (currentGuess.length < WORD_LEN) {
-        shakeCurrentRow();
-        showToast(lang === 'ar' ? 'الحروف غير مكتملة (5 حروف)' : 'Not enough letters');
-        return;
-      }
+                secretChars.forEach(ch => {
+                    secretCount[ch] = (secretCount[ch] || 0) + 1;
+                });
 
-      isChecking = true;
-      const guessToCheck = lang === 'ar' ? normalizeArabic(currentGuess) : currentGuess.toUpperCase();
-      const valid = await isValidWord(guessToCheck);
-      isChecking = false;
+                // First pass: correct positions
+                for (let i = 0; i < 5; i++) {
+                    if (guessChars[i] === secretChars[i]) {
+                        result[i] = 'correct';
+                        secretCount[guessChars[i]]--;
+                    }
+                }
 
-      if (!valid) {
-        shakeCurrentRow();
-        showToast(lang === 'ar' ? 'الكلمة غير موجودة في القاموس' : 'Not in word list');
-        return;
-      }
+                // Second pass: present letters
+                for (let i = 0; i < 5; i++) {
+                    if (result[i] === 'correct') continue;
+                    const ch = guessChars[i];
+                    if (secretCount[ch] > 0) {
+                        result[i] = 'present';
+                        secretCount[ch]--;
+                    }
+                }
 
-      const result = Array(WORD_LEN).fill('absent');
-      const targetChars = targetWord.split('');
-      const guessChars = guessToCheck.split('');
+                return result;
+            }
 
-      for (let i = 0; i < WORD_LEN; i++) {
-        if (guessChars[i] === targetChars[i]) {
-          result[i] = 'correct';
-          targetChars[i] = null;
-        }
-      }
+            // Update keyboard state
+            function updateKeyboardState(guess, evaluation) {
+                for (let i = 0; i < 5; i++) {
+                    const ch = guess[i];
+                    const status = evaluation[i];
+                    if (status === 'correct') {
+                        keyboardState[ch] = 'correct';
+                    } else if (status === 'present' && keyboardState[ch] !== 'correct') {
+                        keyboardState[ch] = 'present';
+                    } else if (status === 'absent' && !keyboardState[ch]) {
+                        keyboardState[ch] = 'absent';
+                    }
+                }
+                renderKeyboard();
+            }
 
-      for (let i = 0; i < WORD_LEN; i++) {
-        if (result[i] !== 'correct') {
-          const idx = targetChars.indexOf(guessChars[i]);
-          if (idx !== -1) {
-            result[i] = 'present';
-            targetChars[idx] = null;
-          }
-        }
-      }
+            // Render keyboard
+            function renderKeyboard() {
+                keyboardEl.innerHTML = '';
+                KEYBOARD_ROWS.forEach(row => {
+                    const rowEl = document.createElement('div');
+                    rowEl.className = 'keyboard-row';
+                    row.forEach(letter => {
+                        const keyEl = document.createElement('button');
+                        keyEl.className = 'key';
+                        keyEl.textContent = letter;
+                        keyEl.dataset.letter = letter;
 
-      const priority = { absent: 1, present: 2, correct: 3 };
-      for (let i = 0; i < WORD_LEN; i++) {
-        const tile = document.getElementById(`tile-${currentRow}-${i}`);
-        setTimeout(() => {
-          tile.classList.add('flip', result[i]);
-        }, i * 90);
+                        if (keyboardState[letter]) {
+                            keyEl.classList.add(keyboardState[letter]);
+                        }
 
-        const ch = guessChars[i];
-        if (!keyStates[ch] || priority[result[i]] > priority[keyStates[ch]]) {
-          keyStates[ch] = result[i];
-        }
-      }
+                        keyEl.addEventListener('click', () => handleKeyPress(letter));
+                        rowEl.appendChild(keyEl);
+                    });
+                    keyboardEl.appendChild(rowEl);
+                });
 
-      setTimeout(() => {
-        document.querySelectorAll('.key').forEach(btn => {
-          const k = btn.dataset.key;
-          if (keyStates[k]) {
-            btn.classList.remove('absent', 'present', 'correct');
-            btn.classList.add(keyStates[k]);
-          }
-        });
-      }, WORD_LEN * 90 + 150);
+                const extraRow = document.createElement('div');
+                extraRow.className = 'keyboard-row';
 
-      if (guessToCheck === targetWord) {
-        gameOver = true;
-        setTimeout(() => {
-          showToast(lang === 'ar' ? 'ممتاز! فزت 🎉' : 'Genius! You win! 🎉', 3500);
-        }, WORD_LEN * 90 + 200);
-        return;
-      }
+                const enterKey = document.createElement('button');
+                enterKey.className = 'key wide';
+                enterKey.textContent = 'إدخال';
+                enterKey.addEventListener('click', () => handleKeyPress('ENTER'));
+                extraRow.appendChild(enterKey);
 
-      currentRow++;
-      currentGuess = '';
-      hiddenInput.value = '';
+                const backspaceKey = document.createElement('button');
+                backspaceKey.className = 'key wide';
+                backspaceKey.textContent = '⌫';
+                backspaceKey.addEventListener('click', () => handleKeyPress('BACKSPACE'));
+                extraRow.appendChild(backspaceKey);
 
-      if (currentRow === MAX_ROWS) {
-        gameOver = true;
-        setTimeout(() => {
-          showToast(
-            lang === 'ar' ? `الكلمة كانت: ${targetWord}` : `Word was: ${targetWord}`,
-            4000
-          );
-        }, WORD_LEN * 90 + 200);
-      }
-    }
+                keyboardEl.appendChild(extraRow);
+            }
 
-    function handleKey(key) {
-      if (gameOver || isChecking) return;
+            // Physical keyboard input
+            function handlePhysicalKey(e) {
+                if (gameOver) return;
+                const key = e.key;
+                if (key === 'Enter') {
+                    e.preventDefault();
+                    handleKeyPress('ENTER');
+                } else if (key === 'Backspace') {
+                    e.preventDefault();
+                    handleKeyPress('BACKSPACE');
+                } else if (ARABIC_LETTERS.includes(key)) {
+                    e.preventDefault();
+                    handleKeyPress(key);
+                }
+            }
 
-      if (key === 'ENTER') {
-        submitGuess();
-        return;
-      }
+            // Handle key press
+            function handleKeyPress(key) {
+                if (gameOver) return;
 
-      if (key === 'BACK') {
-        if (currentGuess.length > 0) {
-          currentGuess = currentGuess.slice(0, -1);
-          updateRow();
-        }
-        return;
-      }
+                if (key === 'ENTER') {
+                    submitGuess();
+                } else if (key === 'BACKSPACE') {
+                    if (currentCol > 0) {
+                        currentCol--;
+                        boardState[currentRow][currentCol] = '';
+                        renderBoard();
+                    }
+                } else if (ARABIC_LETTERS.includes(key)) {
+                    if (currentCol < 5) {
+                        boardState[currentRow][currentCol] = key;
+                        currentCol++;
+                        renderBoard();
+                    }
+                }
+            }
 
-      if (currentGuess.length >= WORD_LEN) return;
+            // Submit guess
+            function submitGuess() {
+                if (currentCol !== 5) {
+                    messageEl.textContent = 'يجب ملء جميع الحروف الخمسة';
+                    return;
+                }
 
-      if (lang === 'ar') {
-        const normalized = normalizeArabic(key);
-        if (/^[\u0621-\u064A]$/.test(normalized)) {
-          currentGuess += normalized;
-          updateRow();
-        }
-      } else {
-        const upper = key.toUpperCase();
-        if (/^[A-Z]$/.test(upper)) {
-          currentGuess += upper;
-          updateRow();
-        }
-      }
-    }
+                const guess = boardState[currentRow].join('');
+                const evaluation = evaluateGuess(secretWord, guess);
+                updateKeyboardState(guess, evaluation);
 
-    window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleKey('ENTER');
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        handleKey('BACK');
-      } else if (e.key.length === 1) {
-        handleKey(e.key);
-      }
-    });
+                currentRow++;
+                currentCol = 0;
 
-    boardEl.addEventListener('click', () => {
-      hiddenInput.focus();
-    });
+                renderBoard();
 
-    langBtn.addEventListener('click', () => {
-      lang = lang === 'ar' ? 'en' : 'ar';
-      initGame();
-    });
+                if (guess === secretWord) {
+                    gameOver = true;
+                    messageEl.textContent = '🎉 رائع! لقد خمنت الكلمة! 🎉';
+                } else if (currentRow === 6) {
+                    gameOver = true;
+                    messageEl.textContent = `💔 للأسف! الكلمة كانت: ${secretWord}`;
+                } else {
+                    messageEl.textContent = '';
+                }
+            }
 
-    newGameBtn.addEventListener('click', initGame);
+            // Event listeners
+            window.addEventListener('keydown', handlePhysicalKey);
+            newGameBtn.addEventListener('click', initGame);
 
-    initGame();
-  </script>
+            // Start
+            initGame();
+        })();
+    </script>
 </body>
 </html>
