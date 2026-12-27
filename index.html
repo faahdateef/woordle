@@ -211,7 +211,7 @@
   <header>
     <div class="brand">
       <h1 id="title">Wordle بالعربي</h1>
-      <span class="badge" id="subtitle">قاموس مفعّل • تنويع متوازن (مع وبدون ة)</span>
+      <span class="badge" id="subtitle">قاموس مفعّل • اختيار عشوائي متساوٍ</span>
     </div>
     <div class="controls">
       <button class="ctrl-btn" id="lang-btn">English</button>
@@ -311,7 +311,7 @@
       'تلاقي', 'تباقي', 'ترقي', 'تغاضي', 'تقاضي', 'تراضي', 'تغاني', 'تفاني', 'تعالي', 'توالي',
       'تجلي', 'تخلي', 'تسلي', 'تحلي', 'تولي', 'تمني', 'تغني', 'تبني', 'تأني', 'تثني',
 
-      // كلمات منتهية بـ ة (مدمجة بدون إقصاء)
+      // كلمات منتهية بـ ة (ضمن نفس القاموس بدون تمييز)
       'مدرسة', 'مكتبة', 'حديقة', 'مدينة', 'سفينة', 'طائرة', 'سيارة', 'حافلة', 'نافذة', 'وسادة',
       'بطاقة', 'خريطة', 'جزيرة', 'بحيرة', 'شجرة', 'زهرة', 'ورقة', 'قطعة', 'لحظة', 'فرصة',
       'مشكلة', 'تجربة', 'معرفة', 'ثقافة', 'رياضة', 'صناعة', 'زراعة', 'تجارة', 'ادارة', 'وزارة',
@@ -325,9 +325,6 @@
         .map(normalizeArabic)
         .filter(w => w.length === 5)
     ));
-
-    const AR_NON_TAA = AR_TARGETS.filter(w => !w.endsWith('ة'));
-    const AR_WITH_TAA = AR_TARGETS.filter(w => w.endsWith('ة'));
 
     const AR_VALID_GUESSES = new Set(AR_TARGETS);
 
@@ -400,21 +397,27 @@
       setTimeout(() => t.remove(), duration);
     }
 
-    function pickFromPool(pool, fallback) {
-      const fresh = pool.filter(w => !recentTargets.includes(w));
-      const source = fresh.length ? fresh : (pool.length ? pool : fallback);
-      const chosen = source[Math.floor(Math.random() * source.length)];
+    function secureRandomInt(max) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0xffffffff / max) * max;
+        let val = 0;
+        do {
+          window.crypto.getRandomValues(arr);
+          val = arr[0];
+        } while (val >= limit);
+        return val % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function pickUniformRandom(list) {
+      const fresh = list.filter(w => !recentTargets.includes(w));
+      const source = fresh.length ? fresh : list;
+      const chosen = source[secureRandomInt(source.length)];
       recentTargets.push(chosen);
       if (recentTargets.length > 25) recentTargets.shift();
       return chosen;
-    }
-
-    function pickBalancedArabicTarget() {
-      // 70% كلمات بدون ة، 30% كلمات تنتهي بـ ة لتفادي سيطرة التاء المربوطة
-      const useNonTaa = AR_NON_TAA.length && (Math.random() < 0.7 || !AR_WITH_TAA.length);
-      return useNonTaa
-        ? pickFromPool(AR_NON_TAA, AR_TARGETS)
-        : pickFromPool(AR_WITH_TAA, AR_TARGETS);
     }
 
     function initGame() {
@@ -429,18 +432,18 @@
         document.documentElement.lang = 'ar';
         document.documentElement.dir = 'rtl';
         titleEl.textContent = 'Wordle بالعربي';
-        subtitleEl.textContent = 'قاموس مفعّل • تنويع متوازن (مع وبدون ة)';
+        subtitleEl.textContent = 'قاموس مفعّل • اختيار عشوائي متساوٍ';
         langBtn.textContent = 'English';
         newGameBtn.textContent = 'لعبة جديدة';
-        targetWord = pickBalancedArabicTarget();
+        targetWord = pickUniformRandom(AR_TARGETS);
       } else {
         document.documentElement.lang = 'en';
         document.documentElement.dir = 'ltr';
         titleEl.textContent = 'Wordle';
-        subtitleEl.textContent = 'Dictionary check active • 5 letters';
+        subtitleEl.textContent = 'Dictionary check active • Uniform random';
         langBtn.textContent = 'عربي';
         newGameBtn.textContent = 'New Game';
-        targetWord = pickFromPool(EN_TARGETS, EN_TARGETS);
+        targetWord = pickUniformRandom(EN_TARGETS);
       }
 
       buildBoard();
